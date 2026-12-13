@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ReliefHub – Donation and Relief System</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#fafafa;--card:#fff;--inner:#f4f4f5;--text:#18181b;--muted:#71717a;--line:rgba(0,0,0,.08);--ring:0 0 0 1px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.04);
+--brand:#6d4aff;--pink:#e5407f;--cyan:#06b6d4;--green:#10b981;--amber:#f59e0b;--hatch:rgba(0,0,0,.07)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0a0b;--card:#17171a;--inner:#0e0e10;--text:#f4f4f5;--muted:#a1a1aa;--line:rgba(255,255,255,.08);--ring:inset 0 1px 0 rgba(255,255,255,.05),0 0 0 1px rgba(255,255,255,.06),0 2px 4px rgba(0,0,0,.3);--hatch:rgba(255,255,255,.06)}}
+:root[data-theme="dark"]{--bg:#0a0a0b;--card:#17171a;--inner:#0e0e10;--text:#f4f4f5;--muted:#a1a1aa;--line:rgba(255,255,255,.08);--ring:inset 0 1px 0 rgba(255,255,255,.05),0 0 0 1px rgba(255,255,255,.06),0 2px 4px rgba(0,0,0,.3);--hatch:rgba(255,255,255,.06)}
+*{box-sizing:border-box}
+html{scroll-padding-top:70px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+.logo{font-weight:800;font-size:19px;color:var(--text);text-decoration:none;letter-spacing:-.02em}
+.logo span{color:var(--brand)}
+nav a{color:var(--muted);text-decoration:none;margin-left:16px;font-size:14px}
+nav a:hover{color:var(--text)}
+.hero{padding:48px 0 28px;text-align:center}
+.hero h1{font-size:clamp(28px,6vw,46px);line-height:1.1;letter-spacing:-.03em;margin:0 0 12px}
+.hero p{color:var(--muted);max-width:540px;margin:0 auto 22px}
+.btn{display:inline-block;background:var(--brand);color:#fff;border:1px solid rgba(0,0,0,.25);border-radius:12px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;font-family:inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.15)}
+.btn:hover{filter:brightness(1.08)}
+.btn.alt{background:var(--card);color:var(--text);border-color:var(--line);box-shadow:var(--ring);margin-left:8px}
+.bento{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fc{background:var(--card);border-radius:20px;padding:16px;box-shadow:var(--ring);display:flex;flex-direction:column;gap:8px;min-width:0;animation:rise .5s cubic-bezier(.22,1,.36,1) both}
+.fc.s2{grid-column:span 2}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.fc h2,.fc h3{margin:0;font-size:15px;letter-spacing:-.01em}
+.fc>p{margin:2px 0 0;color:var(--muted);font-size:12.5px;max-width:92%}
+.vis{margin-top:6px;flex:1;border:1px solid var(--line);border-radius:14px;background:var(--inner);overflow:hidden;position:relative;min-height:170px}
+.vis.pad{padding:12px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.hatch{background-image:repeating-linear-gradient(45deg,transparent,transparent 6px,var(--hatch) 6px,var(--hatch) 7px)}
+.tile{display:flex;align-items:center;justify-content:center;border-radius:10px;color:#fff;border:1px solid rgba(0,0,0,.2);box-shadow:inset 0 .5px 0 rgba(255,255,255,.6),inset 0 2px 6px rgba(255,255,255,.3),inset 0 -2px 6px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.1),0 2px 4px rgba(0,0,0,.06)}
+.g1{background:linear-gradient(#a78bfa,#6d4aff)}.g2{background:linear-gradient(#f472b6,#e5407f)}.g3{background:linear-gradient(#67e8f9,#06b6d4)}.g4{background:linear-gradient(#6ee7b7,#10b981)}.g5{background:linear-gradient(#fcd34d,#f59e0b)}
+/* flow */
+.flow{width:100%;height:100%;display:block}
+.flow .n rect{fill:var(--card);stroke:var(--line);transition:.4s}
+.flow .n text{fill:var(--muted);font:700 7.5px ui-monospace,monospace;text-anchor:middle;transition:.4s}
+.flow .n.on rect{stroke-width:0}
+.flow .n.on text{fill:#fff}
+.flow .ln{stroke:var(--line);stroke-width:1.2}
+.flow .pl{stroke:var(--brand);stroke-width:2;stroke-dasharray:40;stroke-dashoffset:40;opacity:0}
+.flow .pl.on{opacity:1;animation:dash .8s ease-in-out forwards}
+@keyframes dash{to{stroke-dashoffset:0}}
+/* stats */
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sg .st{position:relative;height:70px;border-radius:12px;border:1px solid var(--line);padding:10px;background-color:var(--inner)}
+.st b{display:block;font:700 18px ui-monospace,monospace;margin-top:4px}
+.st small{font:9px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.cols{display:flex;align-items:flex-end;gap:8px;height:110px;margin-top:10px}
+.col{flex:1;height:100%;border-radius:10px;border:1px solid var(--line);position:relative;overflow:hidden}
+.col i{position:absolute;left:0;right:0;bottom:0;border-radius:8px 8px 0 0;transition:height .8s cubic-bezier(.22,1,.36,1);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.lbl{display:flex;gap:8px;font:600 9px ui-monospace,monospace;color:var(--muted);text-align:center;margin-top:4px}
+.lbl span{flex:1}
+/* feed */
+ul.feed{list-style:none;margin:0;padding:6px;max-height:260px;overflow-y:auto}
+ul.feed li{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:6px;font-size:13px}
+ul.feed li .t{flex:1;min-width:0}
+ul.feed li small{display:block;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ul.feed li em{font-style:normal;color:var(--muted);font:10px ui-monospace,monospace}
+/* campaigns */
+.camp{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin:8px}
+.camp .tile{width:38px;height:38px;font-size:18px;flex:none;border-radius:12px}
+.camp .info{flex:1;min-width:0}
+.camp b{font-size:13.5px}
+.camp p{margin:0;font-size:12px;color:var(--muted)}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 3px}
+.bar i{display:block;height:100%;border-radius:6px;transition:width .8s}
+.meta{display:flex;justify-content:space-between;font:10px ui-monospace,monospace;color:var(--muted)}
+.camp .btn{padding:7px 12px;font-size:12px;flex:none}
+/* packs */
+.packs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
+.pk{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card);display:flex;flex-direction:column;gap:6px}
+.pk .tile{width:28px;height:28px;font-size:14px}
+.pk b{font:700 17px ui-monospace,monospace}
+.pk small{font:9px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.live{display:flex;align-items:center;gap:6px;font:10px ui-monospace,monospace;color:var(--muted);padding:0 12px 10px}
+.live i{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(16,185,129,0);opacity:.4}0%{box-shadow:0 0 0 0 rgba(16,185,129,.5)}}
+/* forms */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.formc{padding:6px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--inner);color:var(--text);font:inherit;font-size:14px}
+input:focus,select:focus{outline:2px solid var(--brand);outline-offset:1px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.chips button{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:20px;padding:5px 12px;cursor:pointer;font-size:13px;box-shadow:var(--ring)}
+.chips button:hover{border-color:var(--brand)}
+.msg{margin-top:10px;font-size:13px;color:var(--brand);font-weight:600;min-height:20px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.step .tile{width:28px;height:28px;font-weight:700;font-size:13px}
+.step p{margin:0;font-size:12.5px;color:var(--muted)}
+section{padding:22px 0 0}
+section>h2{font-size:20px;margin:0 0 2px;letter-spacing:-.02em}
+section>.sub{color:var(--muted);margin:0 0 12px;font-size:14px}
+footer{padding:26px 0;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:820px){.bento{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.bento,.two,.steps{grid-template-columns:1fr}.fc.s2{grid-column:auto}nav a{margin-left:10px;font-size:13px}.camp{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="logo" href="#top">Relief<span>Hub</span></a>
+<nav><a href="#campaigns">Campaigns</a><a href="#donate">Donate</a><a href="#request">Get Help</a><a href="#how">How it works</a></nav>
+</div></header>
+
+<main id="top" class="wrap">
+<div class="hero">
+<h1>Connecting kind people to families hit by typhoons</h1>
+<p>Give food, clothes, or money. Every donation is tracked, so you can see where your help goes.</p>
+<a class="btn" href="#donate">Donate now</a><a class="btn alt" href="#request">I need help</a>
+</div>
+
+<div class="bento">
+ <div class="fc">
+  <h3>Relief Flow</h3><p>How your gift travels from you to a family in need.</p>
+  <div class="vis">
+   <svg class="flow" viewBox="0 0 320 170" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <path class="ln" d="M64 85H92M136 85H164M208 85H236"/>
+    <path class="ln" d="M185 85V35H256M185 85V135H256" style="display:none"/>
+    <path class="pl" id="p0" d="M64 85H92"/><path class="pl" id="p1" d="M136 85H164"/><path class="pl" id="p2" d="M208 85H236"/>
+    <g class="n" id="n0"><rect x="14" y="60" width="50" height="50" rx="12"/><text x="39" y="89">DONOR</text></g>
+    <g class="n" id="n1"><rect x="92" y="60" width="44" height="50" rx="12"/><text x="114" y="89">HUB</text></g>
+    <g class="n" id="n2"><rect x="164" y="60" width="44" height="50" rx="12"/><text x="186" y="89">VOLS</text></g>
+    <g class="n" id="n3"><rect x="236" y="60" width="70" height="50" rx="12"/><text x="271" y="89">FAMILIES</text></g>
+    <defs><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#06b6d4"/></linearGradient><linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcd34d"/><stop offset="1" stop-color="#f59e0b"/></linearGradient><linearGradient id="gC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#6d4aff"/></linearGradient><linearGradient id="gD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ee7b7"/><stop offset="1" stop-color="#10b981"/></linearGradient></defs>
+   </svg>
+  </div>
+ </div>
+
+ <div class="fc">
+  <h3>Impact Monitor</h3><p>Money raised and how each campaign is filling up.</p>
+  <div class="vis pad" style="display:flex;flex-direction:column;justify-content:space-between">
+   <div class="sg">
+    <div class="st hatch"><small>Raised</small><b id="sTotal">₱0</b></div>
+    <div class="st hatch"><small>Donations</small><b id="sCount">0</b></div>
+   </div>
+   <div><div class="cols" id="cols"></div><div class="lbl" id="clbl"></div></div>
+  </div>
+ </div>
+
+ <div class="fc">
+  <h3>Live Donation Tracker</h3><p>Latest donations from kind people.</p>
+  <div class="vis"><ul class="feed" id="feed"></ul></div>
+ </div>
+
+ <div class="fc s2" id="campaigns">
+  <h3>Active relief campaigns</h3><p>Choose a campaign and give directly.</p>
+  <div class="vis" id="campGrid" style="padding:0"></div>
+ </div>
+
+ <div class="fc">
+  <h3>Aid &amp; Requests</h3><p>Packs given and families asking for help.</p>
+  <div class="vis"><div class="packs">
+   <div class="pk"><div class="tile g5">📦</div><b id="sItems">0</b><small>Packs given</small></div>
+   <div class="pk"><div class="tile g2">🏠</div><b id="sReq">0</b><small>Families asking</small></div>
+   <div class="pk"><div class="tile g4">🍚</div><b id="sFood">0</b><small>Food packs</small></div>
+   <div class="pk"><div class="tile g3">👕</div><b id="sCloth">0</b><small>Clothing packs</small></div>
+  </div><div class="live"><i></i>Live tracking active</div></div>
+ </div>
+</div>
+
+<section id="donate">
+<div class="two">
+ <div class="fc">
+  <h2>Make a donation</h2><p>This is a demo. No real money is taken.</p>
+  <div class="formc">
+  <label for="dName">Your name</label>
+  <input id="dName" placeholder="Leave blank to give anonymously">
+  <label for="dCamp">Campaign</label>
+  <select id="dCamp"></select>
+  <label for="dType">What do you want to give?</label>
+  <select id="dType"><option value="money">Money (₱)</option><option value="food">Food packs</option><option value="clothes">Clothing packs</option></select>
+  <label for="dAmt" id="amtLabel">Amount (₱)</label>
+  <input id="dAmt" type="number" min="1" value="500">
+  <div class="chips" id="chips"></div>
+  <button class="btn" id="dBtn">Give now</button>
+  <div class="msg" id="dMsg" role="status"></div>
+  </div>
+ </div>
+ <div class="fc" id="request">
+  <h2>Ask for help</h2><p>If your family was hit by a typhoon or flood, tell us what you need.</p>
+  <div class="formc">
+  <label for="rName">Your name</label><input id="rName">
+  <label for="rPlace">Barangay / place</label><input id="rPlace">
+  <label for="rNeed">What do you need?</label>
+  <select id="rNeed"><option>Food</option><option>Clean water</option><option>Clothes</option><option>Shelter materials</option><option>Medicine</option></select>
+  <label for="rFam">Number of family members</label><input id="rFam" type="number" min="1" value="4">
+  <br><br><button class="btn" id="rBtn">Send request</button>
+  <div class="msg" id="rMsg" role="status"></div>
+  </div>
+ </div>
+</div>
+</section>
+
+<section id="how">
+<h2>How it works</h2>
+<p class="sub">Simple and open to everyone.</p>
+<div class="steps">
+ <div class="fc step"><div class="tile g1">1</div><h3>Pick a campaign</h3><p>Choose the area or cause you want to help.</p></div>
+ <div class="fc step"><div class="tile g2">2</div><h3>Give your help</h3><p>Donate money, food packs, or clothing packs.</p></div>
+ <div class="fc step"><div class="tile g3">3</div><h3>See it tracked</h3><p>Your gift shows on the live tracker right away.</p></div>
+ <div class="fc step"><div class="tile g4">4</div><h3>Families receive it</h3><p>Volunteers deliver help to those who asked for it.</p></div>
+</div>
+</section>
+</main>
+
+<footer>ReliefHub – A school project demo. Made by Ezechias and Ericson.</footer>
+
+<script>
+var CAUSES=[
+{id:1,name:"Typhoon Relief – Northern Mindanao",short:"Typhoon",tag:"Typhoon",ic:"🌀",g:"g1",col:"linear-gradient(#a78bfa,#6d4aff)",goal:100000,desc:"Food, water, and clothes for families who lost their homes."},
+{id:2,name:"Flood Rescue Kits",short:"Flood",tag:"Flood",ic:"🌊",g:"g3",col:"linear-gradient(#67e8f9,#06b6d4)",goal:60000,desc:"Boats, life jackets, and hygiene kits for flooded barangays."},
+{id:3,name:"School Supplies for Students",short:"School",tag:"Education",ic:"📚",g:"g5",col:"linear-gradient(#fcd34d,#f59e0b)",goal:40000,desc:"Bags, notebooks, and uniforms for students after the storm."}
+];
+var appData={donations:[{n:"Maria S.",c:1,t:"money",a:2500,d:Date.now()-7200000},{n:"Anonymous",c:2,t:"food",a:10,d:Date.now()-3600000},{n:"Jose R.",c:1,t:"money",a:1000,d:Date.now()-1800000}],requests:[]};
+try{var s=localStorage.getItem("reliefhub");if(s){appData=JSON.parse(s)}}catch(e){}
+function save(){try{localStorage.setItem("reliefhub",JSON.stringify(appData))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function peso(n){return "₱"+Number(n).toLocaleString("en-PH")}
+function calcluateTotalAid(cid){var t=0;appData.donations.forEach(function(x){if(x.t==="money"&&(!cid||x.c===cid))t+=x.a});return t}
+function packs(type){var t=0;appData.donations.forEach(function(x){if(x.t===type)t+=x.a});return t}
+function ago(ms){var m=Math.round((Date.now()-ms)/60000);if(m<1)return"just now";if(m<60)return m+" min ago";var h=Math.round(m/60);return h<24?h+" hr ago":Math.round(h/24)+" day ago"}
+function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
+function render(){
+var f=packs("food"),c=packs("clothes");
+$("sTotal").textContent=peso(calcluateTotalAid());
+$("sCount").textContent=appData.donations.length;
+$("sItems").textContent=f+c;$("sFood").textContent=f;$("sCloth").textContent=c;
+$("sReq").textContent=appData.requests.length;
+$("cols").innerHTML=CAUSES.map(function(k){var p=Math.min(100,Math.round(calcluateTotalAid(k.id)/k.goal*100));
+return '<div class="col hatch"><i style="height:'+Math.max(p,4)+'%;background:'+k.col+'"></i></div>'}).join("");
+$("clbl").innerHTML=CAUSES.map(function(k){return '<span>'+k.short.toUpperCase()+'</span>'}).join("");
+$("campGrid").innerHTML=CAUSES.map(function(k){
+var raised=calcluateTotalAid(k.id),p=Math.min(100,Math.round(raised/k.goal*100));
+return '<div class="camp"><div class="tile '+k.g+'">'+k.ic+'</div><div class="info"><b>'+k.name+'</b><p>'+k.desc+'</p><div class="bar"><i style="width:'+p+'%;background:'+k.col+'"></i></div><div class="meta"><span>'+peso(raised)+' raised</span><span>Goal '+peso(k.goal)+' ('+p+'%)</span></div></div><button class="btn" onclick="pick('+k.id+')">Donate</button></div>'}).join("");
+$("feed").innerHTML=appData.donations.slice().sort(function(a,b){return b.d-a.d}).map(function(x){
+var k=CAUSES.filter(function(z){return z.id===x.c})[0];
+var what=x.t==="money"?peso(x.a):x.a+(x.t==="food"?" food packs":" clothing packs");
+var ic=x.t==="money"?"💸":x.t==="food"?"🍚":"👕";
+return '<li><div class="tile '+k.g+'" style="width:28px;height:28px;flex:none;font-size:13px">'+ic+'</div><div class="t"><b>'+esc(x.n)+'</b> gave '+what+'<small>'+k.name+'</small></div><em>'+ago(x.d)+'</em></li>'}).join("");
+}
+function pick(id){$("dCamp").value=id;$("donate").scrollIntoView();$("dAmt").focus()}
+$("dCamp").innerHTML=CAUSES.map(function(k){return '<option value="'+k.id+'">'+k.name+'</option>'}).join("");
+function chips(){
+var t=$("dType").value,vals=t==="money"?[100,500,1000,2000]:[1,5,10,20];
+$("amtLabel").textContent=t==="money"?"Amount (₱)":"Number of packs";
+$("dAmt").value=vals[1];
+$("chips").innerHTML=vals.map(function(v){return '<button type="button" data-v="'+v+'">'+(t==="money"?peso(v):v+" packs")+'</button>'}).join("");
+}
+$("chips").addEventListener("click",function(e){if(e.target.dataset.v)$("dAmt").value=e.target.dataset.v});
+$("dType").addEventListener("change",chips);
+$("dBtn").addEventListener("click",function(){
+var a=parseInt($("dAmt").value,10);
+if(!a||a<1){$("dMsg").textContent="Please enter a number above zero.";return}
+var n=$("dName").value.trim()||"Anonymous";
+appData.donations.push({n:n,c:parseInt($("dCamp").value,10),t:$("dType").value,a:a,d:Date.now()});
+save();render();
+$("dMsg").textContent="Thank you, "+n+"! Your donation was added to the tracker.";
+$("dName").value="";
+});
+$("rBtn").addEventListener("click",function(){
+var n=$("rName").value.trim(),p=$("rPlace").value.trim();
+if(!n||!p){$("rMsg").textContent="Please fill in your name and place.";return}
+appData.requests.push({n:n,p:p,need:$("rNeed").value,fam:$("rFam").value,d:Date.now()});
+save();render();
+$("rMsg").textContent="Request sent. A volunteer will contact you soon.";
+$("rName").value="";$("rPlace").value="";
+});
+/* Relief Flow animation */
+var fills=["url(#gA)","url(#gB)","url(#gC)","url(#gD)"],fstep=0;
+function flow(){
+for(var i=0;i<4;i++){var n=$("n"+i),r=n.querySelector("rect"),on=i===fstep;n.classList.toggle("on",on);r.style.fill=on?fills[i]:""}
+for(var j=0;j<3;j++){var p=$("p"+j);p.classList.remove("on");if(j===fstep-1||(fstep===0&&false)){void p.getBoundingClientRect();p.classList.add("on")}}
+fstep=(fstep+1)%4;
+}
+chips();render();flow();setInterval(flow,1800);
+</script>
+</body>
+</html>
